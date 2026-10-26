@@ -548,3 +548,12 @@ def test_stats_reports_provenance_total_matching_coverage(sources_mod, ledger: P
     stats = warnings[0]
     # 4 sentences, 3 with provenance (the both-marked sentence counts once).
     assert "4 prose sentence(s), 3 with declared provenance (75%)" in stats
+
+
+def test_draft_with_no_citations_and_no_unverified_marker_fails(sources_mod, ledger: Path, tmp_path: Path) -> None:
+    _seed(sources_mod, ledger)
+    code, errors, _ = _verify(sources_mod, ledger, tmp_path, "A claim stated with no source at all.\n")
+    assert code == 1
+    assert any("cites no sources" in e for e in errors)
+    marked, _, _ = _verify(sources_mod, ledger, tmp_path, "A model-knowledge claim.[unverified]\n")
+    assert marked == 0

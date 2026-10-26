@@ -469,6 +469,14 @@ def verify_draft(
             f"({len(covered)}/{len(sentences)} sentences cited or marked [unverified])"
         )
 
+    if sentences and not covered:
+        # Nothing to check is not a pass: "citations OK" on a draft that cites
+        # nothing would certify an ungrounded answer as grounded.
+        errors.append(
+            "draft cites no sources and marks no claim [unverified] — cite ledger ids "
+            "or declare model-knowledge claims with [unverified]"
+        )
+
     if require_evidence:
         unevidenced = sorted(
             i for i in cited_set if i in by_id and not by_id[i].get("quotes")
